@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CompilerBench: 2 implementations of 2 languages, 2027-01-02</title>
+<meta name="description" content="Grace leads with 61.6. Speed, memory, startup, development loop, source size and disk, with 95% intervals from 15 rounds.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CompilerBench: 2 implementations of 2 languages, 2027-01-02">
+<meta name="twitter:description" content="Grace leads with 61.6. Speed, memory, startup, development loop, source size and disk, with 95% intervals from 15 rounds.">
+<meta name="twitter:image" content="https://commabot.github.io/leaderboards/images/preview.jpg">
+<meta name="twitter:image:alt" content="Two cubes with boxing gloves in a ring at night, trading insults: Rust in red and Go in blue. Above them: CompilerBench. Programming languages fight it out. Every hit is a measured number.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CompilerBench">
+<meta property="og:title" content="CompilerBench: 2 implementations of 2 languages, 2027-01-02">
+<meta property="og:description" content="Grace leads with 61.6. Speed, memory, startup, development loop, source size and disk, with 95% intervals from 15 rounds.">
+<meta property="og:url" content="https://commabot.github.io/leaderboards/results/">
+<meta property="og:image" content="https://commabot.github.io/leaderboards/images/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two cubes with boxing gloves in a ring at night, trading insults: Rust in red and Go in blue. Above them: CompilerBench. Programming languages fight it out. Every hit is a measured number.">
+<link rel="canonical" href="https://commabot.github.io/leaderboards/results/">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f7f7f5; --card: #fff; --ink: #191919; --soft: #5f5f5f; --line: #e4e3df; --grid: #ececea; --mark: #257de0; --calm: #a9a8a3; --link: #1b64be;
+  --h0: #fff; --h1: #e8f2fe; --h2: #cce3fd; --h3: #9dc8f7; --h4: #6aabf1; --h5: #257de0; --h6: #1757ac; --h7: #0e3d7e;
+  --on-high: #fff; --on-low: #191919; --win: 37 125 224; --loss: 220 60 61;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme=light])) {
+    color-scheme: dark;
+    --page: #111; --card: #191919; --ink: #efefef; --soft: #a5a5a5; --line: #303030; --grid: #282828; --mark: #338ced; --calm: #6d6c68; --link: #84b9f3;
+    --h0: #191919; --h1: #14263b; --h2: #123055; --h3: #0f4a96; --h4: #1b64be; --h5: #338ced; --h6: #84b9f3; --h7: #cce3fd;
+    --on-high: #101010; --on-low: #efefef;
+  }
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --page: #111; --card: #191919; --ink: #efefef; --soft: #a5a5a5; --line: #303030; --grid: #282828; --mark: #338ced; --calm: #6d6c68; --link: #84b9f3;
+  --h0: #191919; --h1: #14263b; --h2: #123055; --h3: #0f4a96; --h4: #1b64be; --h5: #338ced; --h6: #84b9f3; --h7: #cce3fd;
+  --on-high: #101010; --on-low: #efefef;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--link); text-underline-offset: .15em; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible + span { outline: 2px solid var(--mark); outline-offset: 2px; }
+main, header, footer { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+header { padding: 3.2rem 0 1rem; }
+header .top { display: flex; gap: 1rem; justify-content: space-between; align-items: center; font-size: .9rem; color: var(--soft); }
+h1 { margin: 1.6rem 0 .5rem; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; letter-spacing: -.025em; font-weight: 680; }
+h2 { margin: 3.4rem 0 .35rem; font-size: 1.45rem; line-height: 1.25; letter-spacing: -.012em; font-weight: 650; }
+h3 { margin: 0; font-size: 1.02rem; font-weight: 650; }
+p { margin: .5rem 0; max-width: 46rem; }
+.lead { font-size: 1.14rem; color: var(--soft); max-width: 44rem; }
+.note { color: var(--soft); font-size: .92rem; }
+.warn { margin: 1.4rem 0 0; padding: .7rem 1rem; border: 1px solid var(--line); border-left: 4px solid #f18a59; border-radius: .4rem; background: var(--card); max-width: none; }
+button { font: inherit; font-size: .85rem; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: .45rem; padding: .3rem .7rem; cursor: pointer; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 1px; margin: 1.6rem 0 0; background: var(--line); border: 1px solid var(--line); border-radius: .7rem; overflow: hidden; }
+.facts div { background: var(--card); padding: .75rem 1rem; }
+.facts dt { color: var(--soft); font-size: .82rem; }
+.facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.found { margin: 1rem 0 0; padding-left: 1.2rem; max-width: 48rem; }
+.found li { margin: .5rem 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .7rem; padding: 1rem 1.1rem; }
+.scroll { overflow-x: auto; margin-top: 1rem; padding: 0; }
+.six { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.card > p { margin: .1rem 0 .6rem; font-size: .88rem; color: var(--soft); }
+svg { display: block; width: 100%; height: auto; font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg text { fill: var(--ink); }
+svg .soft { fill: var(--soft); }
+svg .grid { stroke: var(--grid); }
+svg .span { stroke: var(--mark); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+svg .dot { fill: var(--mark); stroke: var(--card); stroke-width: 2; }
+svg .hit { fill: transparent; }
+svg .hit:hover { fill: var(--grid); opacity: .6; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .5rem .7rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+tr:last-child > * { border-bottom: 0; }
+thead th { font-weight: 600; color: var(--soft); font-size: .8rem; vertical-align: bottom; white-space: normal; line-height: 1.3; }
+th[scope=row], .left { text-align: left; }
+th[scope=row] { font-weight: 600; position: sticky; left: 0; background: var(--card); z-index: 1; }
+th small, td small { display: block; font-weight: 400; color: var(--soft); font-size: .78rem; }
+.best { font-weight: 700; }
+.best::after { content: " ★"; color: var(--mark); }
+.text td { text-align: left; white-space: normal; min-width: 14rem; }
+.text th { text-align: left; }
+.sortable th button { all: unset; cursor: pointer; }
+.sortable th button:hover { color: var(--ink); text-decoration: underline; }
+.sortable th[aria-sort] button::after { content: " ▾"; }
+.plot { width: 11rem; min-width: 11rem; padding-block: .2rem; }
+.heat td, .heat thead th { padding: .34rem .12rem; text-align: center; min-width: 2.5rem; border: 1px solid var(--card); font-size: .8rem; }
+.heat thead th { border: 0; }
+.heat .group { border-bottom: 2px solid var(--line); }
+.heat .turn { font-weight: 500; font-size: .72rem; }
+.heat th[scope=row] { padding: .34rem .6rem; font-size: .82rem; }
+.h0 { background: var(--h0); } .h1 { background: var(--h1); } .h2 { background: var(--h2); } .h3 { background: var(--h3); }
+.h4 { background: var(--h4); } .h5 { background: var(--h5); } .h6 { background: var(--h6); } .h7 { background: var(--h7); }
+.h0, .h1, .h2, .h3 { color: var(--on-low); } .h5, .h6, .h7 { color: var(--on-high); } .h4 { color: #101010; }
+:root[data-theme=dark] .h4 { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .h4 { color: #fff; } }
+.pick { display: inline-flex; border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; background: var(--card); margin-top: .8rem; }
+.pick label { cursor: pointer; }
+.pick input { position: absolute; opacity: 0; }
+.pick span { display: block; padding: .35rem .9rem; font-size: .88rem; }
+.pick input:checked + span { background: var(--ink); color: var(--page); }
+.jobs:has([value=first]:checked) .heat:not(.first), .jobs:has([value=memory]:checked) .heat:not(.memory), .jobs:has([value=warm]:checked) .heat:not(.warm) { display: none; }
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem; margin: .7rem 0 0; font-size: .82rem; color: var(--soft); }
+.key i { width: 2.6rem; text-align: center; font-style: normal; padding: .1rem 0; border: 1px solid var(--line); }
+.duel td, .duel thead th { min-width: 3.4rem; padding-inline: .35rem; text-align: center; }
+.duel .self { color: var(--calm); }
+details { margin-top: 1rem; }
+summary { cursor: pointer; font-weight: 600; }
+dl.words { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.4rem; margin: 1rem 0; max-width: 54rem; }
+dl.words dt { font-weight: 600; }
+dl.words dd { margin: 0; }
+code, pre { font: .88em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre { background: var(--card); border: 1px solid var(--line); border-radius: .5rem; padding: .8rem 1rem; overflow-x: auto; }
+footer { margin-top: 4rem; padding: 1.4rem 0 3rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .9rem; }
+#tip { position: fixed; z-index: 9; max-width: 20rem; padding: .5rem .7rem; border-radius: .45rem; background: var(--ink); color: var(--page); font-size: .82rem; line-height: 1.45; white-space: pre-line; pointer-events: none; opacity: 0; transition: opacity .1s; }
+#tip.on { opacity: 1; }
+@media (max-width: 40rem) {
+  dl.words { grid-template-columns: 1fr; gap: .1rem; }
+  dl.words dd { margin-bottom: .7rem; }
+}
+@media print {
+  :root { --page: #fff; }
+  body { font-size: 10.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .pick, header button, #tip { display: none; }
+  .card, .facts, tr { break-inside: avoid; }
+  .scroll { overflow: visible; }
+  h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><span>CompilerBench</span><button type="button" id="theme">Light or dark</button></div>
+<h1>How 2 programming languages compare</h1>
+<p class="lead">2 implementations ran the same 20 jobs on machines of the same kind. This page shows how fast they are, what they cost to run, and what they cost to develop with.</p>
+<dl class="facts"><div><dt>Updated</dt><dd>2027-01-02</dd></div><div><dt>Rounds</dt><dd>15</dd></div><div><dt>Processor</dt><dd>Neoverse-N2, 4 threads</dd></div><div><dt>System</dt><dd>Ubuntu 24.04.5 LTS in Docker</dd></div><div><dt>Where</dt><dd><a href="https://github.com/CommaBot/leaderboards/actions/runs/53221367770" target="_blank" rel="noopener">Public CI run</a></dd></div><div><dt>Raw data</dt><dd><a href="../data/numbers.json">numbers.json</a></dd></div></dl>
+</header>
+<main>
+<h2>Main findings</h2><ul class="found"><li><b>Grace has the highest score</b>, 61.6 (95% interval 61.5 to 61.8). Ichor follows with 38.4. Their intervals don't overlap.</li><li><b>5 of 6 metrics have a clear leader</b>: Grace in expressiveness, Grace in startup, Grace in peak speed, Grace in memory and Ichor in disk. In development loop the first place is within the noise, so another run could change it.</li><li><b>The widest gap is in memory</b>: Ichor is at 4.4× of Grace.</li></ul>
+<h2 id="standings">Overall</h2><div class="card scroll"><table class="sortable"><thead><tr><th scope="col">#</th><th scope="col" class="left">Implementation</th><th scope="col" data-down="1" aria-sort="descending"><button type="button">Score</button></th><th scope="col">35 to 65</th><th scope="col"><button type="button">Expressiveness</button></th><th scope="col"><button type="button">Development loop</button></th><th scope="col"><button type="button">Startup</button></th><th scope="col"><button type="button">Peak speed</button></th><th scope="col"><button type="button">Memory</button></th><th scope="col"><button type="button">Disk</button></th></tr></thead><tbody><tr><td class="left">1</td><th scope="row">Grace</th><td data-v="61.6"><b>61.6</b><small>61.5 to 61.8</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="149.3" x2="150.9" y1="11" y2="11"/><circle class="dot" cx="149.9" cy="11" r="5"/></svg></td><td class="best" data-v=5.712264>10,127</td><td class="best" data-v=7.403542>1.6 s</td><td class="best" data-v=-0.754796>0.44 ms</td><td class="best" data-v=1.012592>2.8 ms</td><td class="best" data-v=0.661247>1.9 MiB</td><td data-v=1.004183>2.7 MiB</td></tr><tr><td class="left">2</td><th scope="row">Ichor</th><td data-v="38.4"><b>38.4</b><small>38.2 to 38.5</small></td><td class="plot"><svg viewBox="0 0 176 22" aria-hidden="true"><line class="grid" x1="88.0" x2="88.0" y1="0" y2="22"/><line class="span" x1="25.1" x2="26.7" y1="11" y2="11"/><circle class="dot" cx="26.1" cy="11" r="5"/></svg></td><td data-v=6.028857>14,122</td><td data-v=7.408488>1.6 s</td><td data-v=-0.181388>0.72 ms</td><td data-v=1.656499>5.2 ms</td><td data-v=2.140407>8.5 MiB</td><td class="best" data-v=0.384483>1.5 MiB</td></tr></tbody></table></div><p class="note">Score: the points out of 100 against an average rival, where 50 is even. Below it, the 95% interval. Lower is better in every other column. ★ marks the language that leads the whole metric with statistical support. A column shows the average of its parts, or only the first part when their units differ, so a star is not always next to the lowest number. Expressiveness shows tokens. Select a heading to sort.</p>
+<h2 id="metrics">Metric by metric</h2>
+<p>Each dot is a median over 15 rounds, and the line through it is its 95% interval. Where you see no line, the interval is narrower than the dot or the reading can't vary. The number on the right is the value in its own unit.</p>
+<div class="six"><section class="card"><h3>Expressiveness</h3><p>Size, repetition and size of changes, combined. The number is the size in tokens. Times the best, logarithmic.</p><svg viewBox="0 0 560 74" role="img" aria-label="Expressiveness: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="54"/><text class="soft" x="150.0" y="69" text-anchor="middle">1×</text><line class="grid" x1="228.5" x2="228.5" y1="0" y2="54"/><text class="soft" x="228.5" y="69" text-anchor="middle">1.1×</text><line class="grid" x1="300.2" x2="300.2" y1="0" y2="54"/><text class="soft" x="300.2" y="69" text-anchor="middle">1.2×</text><line class="grid" x1="366.1" x2="366.1" y1="0" y2="54"/><text class="soft" x="366.1" y="69" text-anchor="middle">1.3×</text><line class="grid" x1="427.2" x2="427.2" y1="0" y2="54"/><text class="soft" x="427.2" y="69" text-anchor="middle">1.4×</text><line class="grid" x1="484.0" x2="484.0" y1="0" y2="54"/><text class="soft" x="484.0" y="69" text-anchor="middle">1.5×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="Grace
+The best here
+Tokens: 10,127 tokens
+Gzip ratio: 3.29×
+Tokens changed: 830 tokens"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">Grace</text><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">10,127</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Ichor
+1.4× the best
+Tokens: 14,122 tokens
+Gzip ratio: 4.04×
+Tokens changed: 1,254 tokens"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Ichor</text><circle class="dot" cx="410.8" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">14,122</text></g></svg></section><section class="card"><h3>Development loop</h3><p>One clean and ten warm runs of the whole CI, each after an edit, added up. Times the best, logarithmic.</p><svg viewBox="0 0 560 74" role="img" aria-label="Development loop: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="54"/><text class="soft" x="150.0" y="69" text-anchor="middle">1×</text><line class="grid" x1="228.5" x2="228.5" y1="0" y2="54"/><text class="soft" x="228.5" y="69" text-anchor="middle">1.1×</text><line class="grid" x1="300.2" x2="300.2" y1="0" y2="54"/><text class="soft" x="300.2" y="69" text-anchor="middle">1.2×</text><line class="grid" x1="366.1" x2="366.1" y1="0" y2="54"/><text class="soft" x="366.1" y="69" text-anchor="middle">1.3×</text><line class="grid" x1="427.2" x2="427.2" y1="0" y2="54"/><text class="soft" x="427.2" y="69" text-anchor="middle">1.4×</text><line class="grid" x1="484.0" x2="484.0" y1="0" y2="54"/><text class="soft" x="484.0" y="69" text-anchor="middle">1.5×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="Grace
+The best here
+95% interval 0.98× to 1.02×
+1 clean and 10 warm loops: 1.6 s"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">Grace</text><line class="span" x1="150.0" x2="162.5" y1="12" y2="12"/><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">1.6 s</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Ichor
+1.00× the best
+95% interval 1.00× to 1.01×
+1 clean and 10 warm loops: 1.6 s"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Ichor</text><line class="span" x1="152.5" x2="156.3" y1="36" y2="36"/><circle class="dot" cx="154.1" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">1.6 s</text></g></svg></section><section class="card"><h3>Startup</h3><p>Time to the first tiny answer, and memory held then. Times the best, logarithmic.</p><svg viewBox="0 0 560 74" role="img" aria-label="Startup: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="54"/><text class="soft" x="150.0" y="69" text-anchor="middle">1×</text><line class="grid" x1="239.2" x2="239.2" y1="0" y2="54"/><text class="soft" x="239.2" y="69" text-anchor="middle">1.2×</text><line class="grid" x1="314.6" x2="314.6" y1="0" y2="54"/><text class="soft" x="314.6" y="69" text-anchor="middle">1.4×</text><line class="grid" x1="380.0" x2="380.0" y1="0" y2="54"/><text class="soft" x="380.0" y="69" text-anchor="middle">1.6×</text><line class="grid" x1="437.6" x2="437.6" y1="0" y2="54"/><text class="soft" x="437.6" y="69" text-anchor="middle">1.8×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="Grace
+The best here
+95% interval 0.96× to 1.02×
+Time: 0.44 ms
+Memory: 0.50 MiB"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">Grace</text><line class="span" x1="150.0" x2="162.1" y1="12" y2="12"/><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">0.44 ms</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Ichor
+1.8× the best
+95% interval 1.7× to 1.8×
+Time: 0.72 ms
+Memory: 0.97 MiB"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Ichor</text><line class="span" x1="412.6" x2="446.3" y1="36" y2="36"/><circle class="dot" cx="430.5" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">0.72 ms</text></g></svg></section><section class="card"><h3>Peak speed</h3><p>Twenty jobs after warm-up. Times the best, logarithmic.</p><svg viewBox="0 0 560 74" role="img" aria-label="Peak speed: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="54"/><text class="soft" x="150.0" y="69" text-anchor="middle">1×</text><line class="grid" x1="234.5" x2="234.5" y1="0" y2="54"/><text class="soft" x="234.5" y="69" text-anchor="middle">1.2×</text><line class="grid" x1="305.9" x2="305.9" y1="0" y2="54"/><text class="soft" x="305.9" y="69" text-anchor="middle">1.4×</text><line class="grid" x1="367.8" x2="367.8" y1="0" y2="54"/><text class="soft" x="367.8" y="69" text-anchor="middle">1.6×</text><line class="grid" x1="422.3" x2="422.3" y1="0" y2="54"/><text class="soft" x="422.3" y="69" text-anchor="middle">1.8×</text><line class="grid" x1="471.1" x2="471.1" y1="0" y2="54"/><text class="soft" x="471.1" y="69" text-anchor="middle">2×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="Grace
+The best here
+95% interval 1.00× to 1.00×
+Numbers: 1.9 ms
+Data: 2.8 ms
+Objects: 2.6 ms
+Text and tools: 2.5 ms
+Library: 4.6 ms"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">Grace</text><line class="span" x1="150.0" x2="150.7" y1="12" y2="12"/><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">2.8 ms</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Ichor
+1.9× the best
+95% interval 1.9× to 1.9×
+Numbers: 2.4 ms
+Data: 5.0 ms
+Objects: 8.3 ms
+Text and tools: 4.3 ms
+Library: 9.2 ms"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Ichor</text><line class="span" x1="446.0" x2="448.3" y1="36" y2="36"/><circle class="dot" cx="448.3" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">5.2 ms</text></g></svg></section><section class="card"><h3>Memory</h3><p>Extra memory the same jobs need. Times the best, logarithmic.</p><svg viewBox="0 0 560 74" role="img" aria-label="Memory: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="54"/><text class="soft" x="150.0" y="69" text-anchor="middle">1×</text><line class="grid" x1="298.1" x2="298.1" y1="0" y2="54"/><text class="soft" x="298.1" y="69" text-anchor="middle">2×</text><line class="grid" x1="384.8" x2="384.8" y1="0" y2="54"/><text class="soft" x="384.8" y="69" text-anchor="middle">3×</text><line class="grid" x1="446.3" x2="446.3" y1="0" y2="54"/><text class="soft" x="446.3" y="69" text-anchor="middle">4×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="Grace
+The best here
+95% interval 1.00× to 1.00×
+Numbers: 1.5 MiB
+Data: 2.4 MiB
+Objects: 2.4 MiB
+Text and tools: 1.6 MiB
+Library: 2.1 MiB"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">Grace</text><line class="span" x1="150.0" x2="150.1" y1="12" y2="12"/><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">1.9 MiB</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Ichor
+4.4× the best
+95% interval 4.4× to 4.4×
+Numbers: 1.2 MiB
+Data: 18.5 MiB
+Objects: 4.1 MiB
+Text and tools: 6.4 MiB
+Library: 77.0 MiB"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Ichor</text><line class="span" x1="465.7" x2="467.6" y1="36" y2="36"/><circle class="dot" cx="466.1" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">8.5 MiB</text></g></svg></section><section class="card"><h3>Disk</h3><p>To ship the program, and to develop it. Times the best, logarithmic.</p><svg viewBox="0 0 560 74" role="img" aria-label="Disk: times the best, lower is better"><line class="grid" x1="150.0" x2="150.0" y1="0" y2="54"/><text class="soft" x="150.0" y="69" text-anchor="middle">1×</text><line class="grid" x1="237.4" x2="237.4" y1="0" y2="54"/><text class="soft" x="237.4" y="69" text-anchor="middle">1.2×</text><line class="grid" x1="311.3" x2="311.3" y1="0" y2="54"/><text class="soft" x="311.3" y="69" text-anchor="middle">1.4×</text><line class="grid" x1="375.4" x2="375.4" y1="0" y2="54"/><text class="soft" x="375.4" y="69" text-anchor="middle">1.6×</text><line class="grid" x1="431.9" x2="431.9" y1="0" y2="54"/><text class="soft" x="431.9" y="69" text-anchor="middle">1.8×</text><line class="grid" x1="482.4" x2="482.4" y1="0" y2="54"/><text class="soft" x="482.4" y="69" text-anchor="middle">2×</text><rect class="hit" x="0" y="0" width="560" height="24" data-tip="Ichor
+The best here
+To ship: 0.76 MiB
+To develop: 2.8 MiB"/><g pointer-events="none"><text x="138" y="16" text-anchor="end">Ichor</text><circle class="dot" cx="150.0" cy="12" r="5"/><text class="soft" x="560" y="16" text-anchor="end">1.5 MiB</text></g><rect class="hit" x="0" y="24" width="560" height="24" data-tip="Grace
+1.9× the best
+To ship: 0.78 MiB
+To develop: 9.6 MiB"/><g pointer-events="none"><text x="138" y="40" text-anchor="end">Grace</text><circle class="dot" cx="447.2" cy="36" r="5"/><text class="soft" x="560" y="40" text-anchor="end">2.7 MiB</text></g></svg></section></div>
+<details><summary>All scored readings with 95% intervals</summary><h3 style="margin-top:1.6rem">Expressiveness</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">Tokens</th><th scope="col">Gzip ratio</th><th scope="col">Tokens changed</th></tr></thead><tbody><tr><th scope="row">Grace</th><td>10,127</td><td>3.29×</td><td>830</td></tr><tr><th scope="row">Ichor</th><td>14,122</td><td>4.04×</td><td>1,254</td></tr></tbody></table></div><h3 style="margin-top:1.6rem">Development loop</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">1 clean and 10 warm loops</th></tr></thead><tbody><tr><th scope="row">Grace</th><td>1.6 s<small>1.6 s to 1.7 s</small></td></tr><tr><th scope="row">Ichor</th><td>1.6 s<small>1.6 s to 1.7 s</small></td></tr></tbody></table></div><h3 style="margin-top:1.6rem">Startup</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">Time</th><th scope="col">Memory</th></tr></thead><tbody><tr><th scope="row">Grace</th><td>0.44 ms<small>0.40 ms to 0.46 ms</small></td><td>0.50 MiB</td></tr><tr><th scope="row">Ichor</th><td>0.72 ms<small>0.69 ms to 0.79 ms</small></td><td>0.97 MiB<small>0.92 MiB to 0.98 MiB</small></td></tr></tbody></table></div><h3 style="margin-top:1.6rem">Peak speed</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">Numbers</th><th scope="col">Data</th><th scope="col">Objects</th><th scope="col">Text and tools</th><th scope="col">Library</th></tr></thead><tbody><tr><th scope="row">Grace</th><td>1.9 ms<small>1.9 ms to 1.9 ms</small></td><td>2.8 ms<small>2.8 ms to 2.8 ms</small></td><td>2.6 ms<small>2.6 ms to 2.6 ms</small></td><td>2.5 ms<small>2.5 ms to 2.5 ms</small></td><td>4.6 ms<small>4.6 ms to 4.6 ms</small></td></tr><tr><th scope="row">Ichor</th><td>2.4 ms<small>2.4 ms to 2.4 ms</small></td><td>5.0 ms<small>5.0 ms to 5.0 ms</small></td><td>8.3 ms<small>8.3 ms to 8.4 ms</small></td><td>4.3 ms<small>4.3 ms to 4.3 ms</small></td><td>9.2 ms<small>9.0 ms to 9.2 ms</small></td></tr></tbody></table></div><h3 style="margin-top:1.6rem">Memory</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">Numbers</th><th scope="col">Data</th><th scope="col">Objects</th><th scope="col">Text and tools</th><th scope="col">Library</th></tr></thead><tbody><tr><th scope="row">Grace</th><td>1.5 MiB<small>1.5 MiB to 1.5 MiB</small></td><td>2.4 MiB<small>2.4 MiB to 2.4 MiB</small></td><td>2.4 MiB<small>2.4 MiB to 2.4 MiB</small></td><td>1.6 MiB<small>1.6 MiB to 1.6 MiB</small></td><td>2.1 MiB<small>2.1 MiB to 2.1 MiB</small></td></tr><tr><th scope="row">Ichor</th><td>1.2 MiB<small>1.2 MiB to 1.2 MiB</small></td><td>18.5 MiB<small>18.4 MiB to 18.7 MiB</small></td><td>4.1 MiB<small>4.1 MiB to 4.1 MiB</small></td><td>6.4 MiB<small>6.4 MiB to 6.5 MiB</small></td><td>77.0 MiB<small>76.8 MiB to 78.3 MiB</small></td></tr></tbody></table></div><h3 style="margin-top:1.6rem">Disk</h3><div class="card scroll"><table><thead><tr><td></td><th scope="col">To ship</th><th scope="col">To develop</th></tr></thead><tbody><tr><th scope="row">Grace</th><td>0.78 MiB</td><td>9.6 MiB</td></tr><tr><th scope="row">Ichor</th><td>0.76 MiB</td><td>2.8 MiB</td></tr></tbody></table></div></details>
+<h2 id="jobs">Job by job</h2>
+<p>How many times the best result each implementation needed. 1.0 is the best in that column.</p>
+<div class="jobs"><div class="pick" role="radiogroup" aria-label="Reading"><label><input type="radio" name="kind" value="warm" checked><span>After warm-up</span></label><label><input type="radio" name="kind" value="first"><span>First answer</span></label><label><input type="radio" name="kind" value="memory"><span>Memory</span></label></div><div class="card scroll"><table class="heat warm"><thead><tr><td></td><th scope="colgroup" colspan="4" class="group">Numbers</th><th scope="colgroup" colspan="4" class="group">Data</th><th scope="colgroup" colspan="4" class="group">Objects</th><th scope="colgroup" colspan="4" class="group">Text and tools</th><th scope="colgroup" colspan="4" class="group">Library</th></tr><tr><td></td><th scope="col" class="turn">mix</th><th scope="col" class="turn">nbody</th><th scope="col" class="turn">matrix</th><th scope="col" class="turn">sieve</th><th scope="col" class="turn">sort</th><th scope="col" class="turn">words</th><th scope="col" class="turn">route</th><th scope="col" class="turn">life</th><th scope="col" class="turn">trees</th><th scope="col" class="turn">shapes</th><th scope="col" class="turn">lru</th><th scope="col" class="turn">snapshots</th><th scope="col" class="turn">parse</th><th scope="col" class="turn">vm</th><th scope="col" class="turn">markdown</th><th scope="col" class="turn">squeeze</th><th scope="col" class="turn">regex</th><th scope="col" class="turn">bigint</th><th scope="col" class="turn">json</th><th scope="col" class="turn">digest</th></tr></thead><tbody><tr><th scope="row">Grace</th><td class="h0" data-tip="Grace, mix
+2.1 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, nbody
+1.8 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, matrix
+1.2 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Grace, sieve
+2.6 ms, 1.07× the best">1.1</td><td class="h0" data-tip="Grace, sort
+1.4 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, words
+8.7 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Grace, route
+2.4 ms, 1.06× the best">1.1</td><td class="h0" data-tip="Grace, life
+2.1 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, trees
+0.90 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, shapes
+4.2 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, lru
+3.5 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, snapshots
+3.5 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, parse
+4.2 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, vm
+4.1 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, markdown
+1.0 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, squeeze
+2.4 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, regex
+3.8 ms, 1.00× the best">1.0</td><td class="h2" data-tip="Grace, bigint
+14.5 ms, 1.6× the best">1.6</td><td class="h0" data-tip="Grace, json
+5.9 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, digest
+1.4 ms, 1.00× the best">1.0</td></tr><tr><th scope="row">Ichor</th><td class="h1" data-tip="Ichor, mix
+2.7 ms, 1.3× the best">1.3</td><td class="h1" data-tip="Ichor, nbody
+2.6 ms, 1.4× the best">1.4</td><td class="h2" data-tip="Ichor, matrix
+1.9 ms, 1.6× the best">1.6</td><td class="h0" data-tip="Ichor, sieve
+2.4 ms, 1.00× the best">1.0</td><td class="h3" data-tip="Ichor, sort
+3.1 ms, 2.2× the best">2.2</td><td class="h3" data-tip="Ichor, words
+22.7 ms, 2.6× the best">2.6</td><td class="h0" data-tip="Ichor, route
+2.2 ms, 1.00× the best">1.0</td><td class="h2" data-tip="Ichor, life
+3.9 ms, 1.9× the best">1.9</td><td class="h2" data-tip="Ichor, trees
+1.7 ms, 1.9× the best">1.9</td><td class="h1" data-tip="Ichor, shapes
+4.5 ms, 1.07× the best">1.1</td><td class="h7" data-tip="Ichor, lru
+127 ms, 36× the best">36</td><td class="h1" data-tip="Ichor, snapshots
+5.0 ms, 1.4× the best">1.4</td><td class="h2" data-tip="Ichor, parse
+7.3 ms, 1.7× the best">1.7</td><td class="h0" data-tip="Ichor, vm
+4.2 ms, 1.02× the best">1.0</td><td class="h3" data-tip="Ichor, markdown
+3.4 ms, 3.4× the best">3.4</td><td class="h1" data-tip="Ichor, squeeze
+3.3 ms, 1.4× the best">1.4</td><td class="h6" data-tip="Ichor, regex
+64.1 ms, 17× the best">17</td><td class="h0" data-tip="Ichor, bigint
+9.3 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Ichor, json
+6.1 ms, 1.05× the best">1.0</td><td class="h1" data-tip="Ichor, digest
+2.0 ms, 1.4× the best">1.4</td></tr></tbody></table><table class="heat first"><thead><tr><td></td><th scope="colgroup" colspan="4" class="group">Numbers</th><th scope="colgroup" colspan="4" class="group">Data</th><th scope="colgroup" colspan="4" class="group">Objects</th><th scope="colgroup" colspan="4" class="group">Text and tools</th><th scope="colgroup" colspan="4" class="group">Library</th></tr><tr><td></td><th scope="col" class="turn">mix</th><th scope="col" class="turn">nbody</th><th scope="col" class="turn">matrix</th><th scope="col" class="turn">sieve</th><th scope="col" class="turn">sort</th><th scope="col" class="turn">words</th><th scope="col" class="turn">route</th><th scope="col" class="turn">life</th><th scope="col" class="turn">trees</th><th scope="col" class="turn">shapes</th><th scope="col" class="turn">lru</th><th scope="col" class="turn">snapshots</th><th scope="col" class="turn">parse</th><th scope="col" class="turn">vm</th><th scope="col" class="turn">markdown</th><th scope="col" class="turn">squeeze</th><th scope="col" class="turn">regex</th><th scope="col" class="turn">bigint</th><th scope="col" class="turn">json</th><th scope="col" class="turn">digest</th></tr></thead><tbody><tr><th scope="row">Grace</th><td class="h0" data-tip="Grace, mix
+2.4 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, nbody
+2.2 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, matrix
+1.7 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, sieve
+3.5 ms, 1.04× the best">1.0</td><td class="h0" data-tip="Grace, sort
+2.1 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, words
+8.8 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, route
+3.2 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, life
+2.4 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, trees
+1.4 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, shapes
+4.5 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, lru
+3.9 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, snapshots
+5.0 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, parse
+4.5 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, vm
+4.5 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, markdown
+1.5 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, squeeze
+2.9 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, regex
+4.4 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Grace, bigint
+15.1 ms, 1.5× the best">1.5</td><td class="h0" data-tip="Grace, json
+6.5 ms, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, digest
+2.1 ms, 1.00× the best">1.0</td></tr><tr><th scope="row">Ichor</th><td class="h1" data-tip="Ichor, mix
+3.4 ms, 1.4× the best">1.4</td><td class="h1" data-tip="Ichor, nbody
+3.2 ms, 1.5× the best">1.5</td><td class="h2" data-tip="Ichor, matrix
+2.7 ms, 1.6× the best">1.6</td><td class="h0" data-tip="Ichor, sieve
+3.3 ms, 1.00× the best">1.0</td><td class="h2" data-tip="Ichor, sort
+4.1 ms, 1.9× the best">1.9</td><td class="h3" data-tip="Ichor, words
+23.8 ms, 2.7× the best">2.7</td><td class="h1" data-tip="Ichor, route
+3.8 ms, 1.2× the best">1.2</td><td class="h2" data-tip="Ichor, life
+4.7 ms, 1.9× the best">1.9</td><td class="h3" data-tip="Ichor, trees
+3.3 ms, 2.3× the best">2.3</td><td class="h1" data-tip="Ichor, shapes
+5.1 ms, 1.1× the best">1.1</td><td class="h7" data-tip="Ichor, lru
+127 ms, 32× the best">32</td><td class="h2" data-tip="Ichor, snapshots
+8.7 ms, 1.7× the best">1.7</td><td class="h2" data-tip="Ichor, parse
+8.1 ms, 1.8× the best">1.8</td><td class="h1" data-tip="Ichor, vm
+4.8 ms, 1.07× the best">1.1</td><td class="h3" data-tip="Ichor, markdown
+4.3 ms, 2.9× the best">2.9</td><td class="h1" data-tip="Ichor, squeeze
+4.0 ms, 1.4× the best">1.4</td><td class="h5" data-tip="Ichor, regex
+64.7 ms, 15× the best">15</td><td class="h0" data-tip="Ichor, bigint
+10.0 ms, 1.00× the best">1.0</td><td class="h1" data-tip="Ichor, json
+7.1 ms, 1.09× the best">1.1</td><td class="h1" data-tip="Ichor, digest
+2.6 ms, 1.2× the best">1.2</td></tr></tbody></table><table class="heat memory"><thead><tr><td></td><th scope="colgroup" colspan="4" class="group">Numbers</th><th scope="colgroup" colspan="4" class="group">Data</th><th scope="colgroup" colspan="4" class="group">Objects</th><th scope="colgroup" colspan="4" class="group">Text and tools</th><th scope="colgroup" colspan="4" class="group">Library</th></tr><tr><td></td><th scope="col" class="turn">mix</th><th scope="col" class="turn">nbody</th><th scope="col" class="turn">matrix</th><th scope="col" class="turn">sieve</th><th scope="col" class="turn">sort</th><th scope="col" class="turn">words</th><th scope="col" class="turn">route</th><th scope="col" class="turn">life</th><th scope="col" class="turn">trees</th><th scope="col" class="turn">shapes</th><th scope="col" class="turn">lru</th><th scope="col" class="turn">snapshots</th><th scope="col" class="turn">parse</th><th scope="col" class="turn">vm</th><th scope="col" class="turn">markdown</th><th scope="col" class="turn">squeeze</th><th scope="col" class="turn">regex</th><th scope="col" class="turn">bigint</th><th scope="col" class="turn">json</th><th scope="col" class="turn">digest</th></tr></thead><tbody><tr><th scope="row">Grace</th><td class="h0" data-tip="Grace, mix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h2" data-tip="Grace, matrix
+1.8 MiB, 1.8× the best">1.8</td><td class="h1" data-tip="Grace, sieve
+2.7 MiB, 1.4× the best">1.4</td><td class="h3" data-tip="Grace, sort
+2.5 MiB, 2.5× the best">2.5</td><td class="h0" data-tip="Grace, words
+5.0 MiB, 1.00× the best">1.0</td><td class="h1" data-tip="Grace, route
+2.6 MiB, 1.08× the best">1.1</td><td class="h0" data-tip="Grace, life
+1.0 MiB, 1.00× the best">1.0</td><td class="h2" data-tip="Grace, trees
+3.8 MiB, 1.5× the best">1.5</td><td class="h0" data-tip="Grace, shapes
+1.0 MiB, 1.00× the best">1.0</td><td class="h2" data-tip="Grace, lru
+1.8 MiB, 1.8× the best">1.8</td><td class="h0" data-tip="Grace, snapshots
+4.5 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, parse
+1.7 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, vm
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, markdown
+1.8 MiB, 1.00× the best">1.0</td><td class="h2" data-tip="Grace, squeeze
+1.9 MiB, 1.9× the best">1.9</td><td class="h0" data-tip="Grace, regex
+2.1 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, bigint
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, json
+4.1 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Grace, digest
+2.4 MiB, 1.00× the best">1.0</td></tr><tr><th scope="row">Ichor</th><td class="h0" data-tip="Ichor, mix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Ichor, nbody
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Ichor, matrix
+1.0 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Ichor, sieve
+1.9 MiB, 1.00× the best">1.0</td><td class="h0" data-tip="Ichor, sort
+1.0 MiB, 1.00× the best">1.0</td><td class="h5" data-tip="Ichor, words
+69.7 MiB, 14× the best">14</td><td class="h0" data-tip="Ichor, route
+2.4 MiB, 1.00× the best">1.0</td><td class="h7" data-tip="Ichor, life
+690 MiB, 690× the best">690</td><td class="h0" data-tip="Ichor, trees
+2.5 MiB, 1.00× the best">1.0</td><td class="h4" data-tip="Ichor, shapes
+7.1 MiB, 7.1× the best">7.1</td><td class="h0" data-tip="Ichor, lru
+1.0 MiB, 1.00× the best">1.0</td><td class="h3" data-tip="Ichor, snapshots
+15.9 MiB, 3.5× the best">3.5</td><td class="h3" data-tip="Ichor, parse
+4.6 MiB, 2.7× the best">2.7</td><td class="h0" data-tip="Ichor, vm
+1.0 MiB, 1.00× the best">1.0</td><td class="h7" data-tip="Ichor, markdown
+379 MiB, 211× the best">211</td><td class="h0" data-tip="Ichor, squeeze
+1.0 MiB, 1.00× the best">1.0</td><td class="h5" data-tip="Ichor, regex
+25.4 MiB, 12× the best">12</td><td class="h7" data-tip="Ichor, bigint
+57.8 MiB, 58× the best">58</td><td class="h7" data-tip="Ichor, json
+307 MiB, 75× the best">75</td><td class="h7" data-tip="Ichor, digest
+77.6 MiB, 32× the best">32</td></tr></tbody></table></div><p class="key">Times the best: &nbsp;<i class="h0">1</i><i class="h1">1.05</i><i class="h2">1.5</i><i class="h3">2</i><i class="h4">4</i><i class="h5">8</i><i class="h6">16</i><i class="h7">32+</i></p></div>
+<h2 id="tradeoffs">Trade-offs</h2>
+<p>Few implementations are good at everything. These charts show what is given up for what.</p>
+<div class="two"><section class="card"><h3>Peak speed and memory</h3><p>Lower left is better.</p><svg viewBox="0 0 560 400" role="img" aria-label="Peak speed against Memory, both logarithmic, lower is better"><line class="grid" x1="180.2" x2="180.2" y1="14" y2="356"/><text class="soft" x="180.2" y="372" text-anchor="middle">3</text><line class="grid" x1="299.5" x2="299.5" y1="14" y2="356"/><text class="soft" x="299.5" y="372" text-anchor="middle">4</text><line class="grid" x1="392.0" x2="392.0" y1="14" y2="356"/><text class="soft" x="392.0" y="372" text-anchor="middle">5</text><line class="grid" x1="467.6" x2="467.6" y1="14" y2="356"/><text class="soft" x="467.6" y="372" text-anchor="middle">6</text><line class="grid" x1="531.6" x2="531.6" y1="14" y2="356"/><text class="soft" x="531.6" y="372" text-anchor="middle">7</text><line class="grid" x1="52" x2="536" y1="312.4" y2="312.4"/><text class="soft" x="44" y="316.4" text-anchor="end">2</text><line class="grid" x1="52" x2="536" y1="155.9" y2="155.9"/><text class="soft" x="44" y="159.9" text-anchor="end">5</text><line class="grid" x1="52" x2="536" y1="37.6" y2="37.6"/><text class="soft" x="44" y="41.6" text-anchor="end">10</text><text class="soft" x="294.0" y="394" text-anchor="middle">Peak speed, ms</text><text class="soft" transform="translate(12 178.0) rotate(-90)" text-anchor="middle">Memory, MiB</text><circle class="dot" cx="144.5" cy="317.9" r="6"/><circle class="hit" cx="144.5" cy="317.9" r="14" data-tip="Grace
+Peak speed: 2.8 ms
+Memory: 1.9 MiB"/><circle class="dot" cx="411.6" cy="65.3" r="6"/><circle class="hit" cx="411.6" cy="65.3" r="14" data-tip="Ichor
+Peak speed: 5.2 ms
+Memory: 8.5 MiB"/><g pointer-events="none"><text x="154.5" y="321.9">Grace</text><text x="421.6" y="69.3">Ichor</text></g></svg></section><section class="card"><h3>Development loop and peak speed</h3><p>Lower left is better.</p><svg viewBox="0 0 560 400" role="img" aria-label="Development loop against Peak speed, both logarithmic, lower is better"><line class="grid" x1="110.5" x2="110.5" y1="14" y2="356"/><text class="soft" x="110.5" y="372" text-anchor="middle">1,400</text><line class="grid" x1="232.8" x2="232.8" y1="14" y2="356"/><text class="soft" x="232.8" y="372" text-anchor="middle">1,600</text><line class="grid" x1="340.8" x2="340.8" y1="14" y2="356"/><text class="soft" x="340.8" y="372" text-anchor="middle">1,800</text><line class="grid" x1="437.3" x2="437.3" y1="14" y2="356"/><text class="soft" x="437.3" y="372" text-anchor="middle">2,000</text><line class="grid" x1="524.7" x2="524.7" y1="14" y2="356"/><text class="soft" x="524.7" y="372" text-anchor="middle">2,200</text><line class="grid" x1="52" x2="536" y1="265.4" y2="265.4"/><text class="soft" x="44" y="269.4" text-anchor="end">3</text><line class="grid" x1="52" x2="536" y1="181.1" y2="181.1"/><text class="soft" x="44" y="185.1" text-anchor="end">4</text><line class="grid" x1="52" x2="536" y1="115.7" y2="115.7"/><text class="soft" x="44" y="119.7" text-anchor="end">5</text><line class="grid" x1="52" x2="536" y1="62.3" y2="62.3"/><text class="soft" x="44" y="66.3" text-anchor="end">6</text><line class="grid" x1="52" x2="536" y1="17.1" y2="17.1"/><text class="soft" x="44" y="21.1" text-anchor="end">7</text><text class="soft" x="294.0" y="394" text-anchor="middle">Development loop, ms</text><text class="soft" transform="translate(12 178.0) rotate(-90)" text-anchor="middle">Peak speed, ms</text><circle class="dot" cx="256.5" cy="290.6" r="6"/><circle class="hit" cx="256.5" cy="290.6" r="14" data-tip="Grace
+Development loop: 1.6 s
+Peak speed: 2.8 ms"/><circle class="dot" cx="261.0" cy="101.9" r="6"/><circle class="hit" cx="261.0" cy="101.9" r="14" data-tip="Ichor
+Development loop: 1.6 s
+Peak speed: 5.2 ms"/><g pointer-events="none"><text x="266.5" y="294.6">Grace</text><text x="271.0" y="105.9">Ichor</text></g></svg></section><section class="card"><h3>Source and peak speed</h3><p>Lower left is better.</p><svg viewBox="0 0 560 400" role="img" aria-label="Source against Peak speed, both logarithmic, lower is better"><line class="grid" x1="171.1" x2="171.1" y1="14" y2="356"/><text class="soft" x="171.1" y="372" text-anchor="middle">10,000</text><line class="grid" x1="274.2" x2="274.2" y1="14" y2="356"/><text class="soft" x="274.2" y="372" text-anchor="middle">12,000</text><line class="grid" x1="361.4" x2="361.4" y1="14" y2="356"/><text class="soft" x="361.4" y="372" text-anchor="middle">14,000</text><line class="grid" x1="436.9" x2="436.9" y1="14" y2="356"/><text class="soft" x="436.9" y="372" text-anchor="middle">16,000</text><line class="grid" x1="503.5" x2="503.5" y1="14" y2="356"/><text class="soft" x="503.5" y="372" text-anchor="middle">18,000</text><line class="grid" x1="52" x2="536" y1="265.4" y2="265.4"/><text class="soft" x="44" y="269.4" text-anchor="end">3</text><line class="grid" x1="52" x2="536" y1="181.1" y2="181.1"/><text class="soft" x="44" y="185.1" text-anchor="end">4</text><line class="grid" x1="52" x2="536" y1="115.7" y2="115.7"/><text class="soft" x="44" y="119.7" text-anchor="end">5</text><line class="grid" x1="52" x2="536" y1="62.3" y2="62.3"/><text class="soft" x="44" y="66.3" text-anchor="end">6</text><line class="grid" x1="52" x2="536" y1="17.1" y2="17.1"/><text class="soft" x="44" y="21.1" text-anchor="end">7</text><text class="soft" x="294.0" y="394" text-anchor="middle">Source, tokens</text><text class="soft" transform="translate(12 178.0) rotate(-90)" text-anchor="middle">Peak speed, ms</text><circle class="dot" cx="178.2" cy="290.6" r="6"/><circle class="hit" cx="178.2" cy="290.6" r="14" data-tip="Grace
+Source: 10,127
+Peak speed: 2.8 ms"/><circle class="dot" cx="366.3" cy="101.9" r="6"/><circle class="hit" cx="366.3" cy="101.9" r="14" data-tip="Ichor
+Source: 14,122
+Peak speed: 5.2 ms"/><g pointer-events="none"><text x="188.2" y="294.6">Grace</text><text x="376.3" y="105.9">Ichor</text></g></svg></section><section class="card"><h3>Startup and size to ship</h3><p>Lower left is better.</p><svg viewBox="0 0 560 400" role="img" aria-label="Startup against Size to ship, both logarithmic, lower is better"><line class="grid" x1="111.2" x2="111.2" y1="14" y2="356"/><text class="soft" x="111.2" y="372" text-anchor="middle">0.4</text><line class="grid" x1="305.8" x2="305.8" y1="14" y2="356"/><text class="soft" x="305.8" y="372" text-anchor="middle">0.6</text><line class="grid" x1="443.9" x2="443.9" y1="14" y2="356"/><text class="soft" x="443.9" y="372" text-anchor="middle">0.8</text><line class="grid" x1="52" x2="536" y1="270.5" y2="270.5"/><text class="soft" x="44" y="274.5" text-anchor="end">0.7</text><line class="grid" x1="52" x2="536" y1="186.4" y2="186.4"/><text class="soft" x="44" y="190.4" text-anchor="end">0.8</text><line class="grid" x1="52" x2="536" y1="112.1" y2="112.1"/><text class="soft" x="44" y="116.1" text-anchor="end">0.9</text><line class="grid" x1="52" x2="536" y1="45.7" y2="45.7"/><text class="soft" x="44" y="49.7" text-anchor="end">1</text><text class="soft" x="294.0" y="394" text-anchor="middle">Startup, ms</text><text class="soft" transform="translate(12 178.0) rotate(-90)" text-anchor="middle">Size to ship, MiB</text><circle class="dot" cx="159.1" cy="203.1" r="6"/><circle class="hit" cx="159.1" cy="203.1" r="14" data-tip="Grace
+Startup: 0.44 ms
+Size to ship: 0.78 MiB"/><circle class="dot" cx="392.0" cy="215.4" r="6"/><circle class="hit" cx="392.0" cy="215.4" r="14" data-tip="Ichor
+Startup: 0.72 ms
+Size to ship: 0.76 MiB"/><g pointer-events="none"><text x="169.1" y="207.1">Grace</text><text x="402.0" y="219.4">Ichor</text></g></svg></section></div>
+<h2 id="pairs">Head to head</h2>
+<p>The score of the row against the column. 50 is even. Blue rows are ahead, red rows are behind.</p>
+<div class="card scroll"><table class="duel"><thead><tr><td></td><th scope="col">Grace</th><th scope="col">Ichor</th></tr></thead><tbody><tr><th scope="row">Grace</th><td class="self">–</td><td style="background:rgb(var(--win) / 0.23)" data-tip="Grace against Ichor
+Ahead in 5, behind in 1, level in 0">62</td></tr><tr><th scope="row">Ichor</th><td style="background:rgb(var(--loss) / 0.23)" data-tip="Ichor against Grace
+Ahead in 1, behind in 5, level in 0">38</td><td class="self">–</td></tr></tbody></table></div>
+<h2 id="extras">Also measured, not scored</h2>
+<div class="card scroll"><table><thead><tr><td></td><th scope=col>Lines of source</th><th scope=col>Tokens</th><th scope=col>Memory of a clean loop</th><th scope=col>Loop with no change</th><th scope=col>Optimized build</th><th scope=col>Processors used</th><th scope=col>App</th><th scope=col>Runtime</th><th scope=col>Toolchain and caches</th></tr></thead><tbody><tr><th scope="row">Grace</th><td>1,027</td><td>10,127</td><td>188 MiB</td><td>14.9 ms</td><td>106 ms</td><td>0.99</td><td>0.20 MiB</td><td>0.60 MiB</td><td>9.6 MiB</td></tr><tr><th scope="row">Ichor</th><td>1,516</td><td>14,122</td><td>26.6 MiB</td><td>150 ms</td><td>82.0 ms</td><td>1.00</td><td>0.20 MiB</td><td>0.60 MiB</td><td>2.8 MiB</td></tr></tbody></table></div>
+<h2 id="method">Method</h2><dl class="words"><dt>Programs</dt><dd>20 timed jobs and 4 everyday chores, written once per language with its standard library first and its most used package second. Every answer is checked against an independent implementation.</dd><dt>Source size</dt><dd>Tokens of the source without comments (o200k tokenizer), how far gzip shrinks it, and the tokens touched by eight change requests.</dd><dt>Development loop</dt><dd>Change one number, then run everything a developer waits for: type and safety checks, the build, 24 unit tests with the language's own test tool, and the program until it has given 24 right answers. Once from a clean copy, ten more times after new edits, all added up. Languages without a compiler run the type checker their users run.</dd><dt>Startup</dt><dd>From starting the process to its first tiny answer, and the memory it holds then.</dd><dt>Peak speed</dt><dd>Each job is asked again for at least one second. The reading is the median of the second half, timed from outside the process, so a JIT gets its warm-up.</dd><dt>Memory</dt><dd>The most each job needed beyond a program that just started.</dd><dt>Disk</dt><dd>What the program and its toolchain add to the same empty Debian image.</dd><dt>Order</dt><dd>Every language had a machine of its own, all with the same processor and system. There, one run at a time: every round runs all of its implementations in a new shuffled order, and every second round runs it backwards. A language is measured again when its programs change, so the dates differ: see <a href="#setup">Versions</a>. Every machine also does the same fixed work in every round. In arithmetic, none of them was more than 0.01% away from the middle one. In random access to memory it was up to 1%, and that changes from round to round on the same machine. How busy a shared machine was can still differ, so gaps of a few percent between languages mean little.</dd><dt>Differences</dt><dd>The better median wins a metric, however small the gap. A leader is called clear only when it is ahead of every other language round by round, with the 95% interval of the median gap on one side and more than 2%.</dd><dt>Score</dt><dd>In each metric two implementations split 100 points in proportion: the one that needs half as much gets 67, the other 33. The score of a pair is the average over six metrics. Development loop, peak and memory count for more when the worse of the two is bad: next to nothing extra below the average of all languages, and in step with the number far above it. So a really bad result there decides the pair, whatever the other metrics say. The other three always count once. An overall score is the average against every other language. Twice as good is worth the same in every metric, so a metric where languages differ little, such as source size, moves the score little.</dd><dt>Interval of a score</dt><dd>Bootstrap over rounds, 200 resamples, every one scored again.</dd></dl><p>The <a href="https://github.com/CompilerBench/leaderboards/blob/main/docs/ARENA.md" target="_blank" rel="noopener">full rules</a> are part of the repository, and so is the code that applies them.</p>
+<h2 id="checks">Checks</h2><p>To take part, a language must have its types checked before anything runs, by its compiler or by the checker its people really use. Before the first round, a type mistake and a read past the end of an array are put into every program. Both must be caught, or the language is out.</p><div class="card scroll"><table class="text"><thead><tr><th scope="col">Language</th><th scope="col">What checks types</th><th scope="col">What guards memory</th></tr></thead><tbody><tr><th scope="row">Blood</th><td>Static type, ownership, linear, and contract checker</td><td>Zero-RC ownership, bounds checks, and checked overflow</td></tr><tr><th scope="row">C</th><td>The compiler, with warnings as errors</td><td>A static analyzer, then address and undefined behaviour sanitizers in the dev build</td></tr><tr><th scope="row">C#</th><td>The compiler, null included</td><td>Bounds checks and a garbage collector</td></tr><tr><th scope="row">C++</th><td>The compiler, with warnings as errors</td><td>Library bounds checks, address and undefined behaviour sanitizers in the dev build</td></tr><tr><th scope="row">Calcit</th><td>The compiler</td><td>Bounds checks, Perceus RC and the WebAssembly sandbox</td></tr><tr><th scope="row">Crystal</th><td>The compiler, which infers what isn&#x27;t written, nil included</td><td>Bounds checks and a garbage collector</td></tr><tr><th scope="row">D</th><td>The compiler</td><td>Bounds checks and a garbage collector. Release builds keep the checks in @safe code</td></tr><tr><th scope="row">Dart</th><td>dart analyze, and the compiler</td><td>Bounds checks and a garbage collector</td></tr><tr><th scope="row">F#</th><td>The compiler</td><td>Bounds checks and a garbage collector</td></tr><tr><th scope="row">Gleam</th><td>The compiler</td><td>Bounds checks, data that never changes and a garbage collector per process</td></tr><tr><th scope="row">Go</th><td>The compiler</td><td>Bounds checks and a garbage collector</td></tr><tr><th scope="row">Grace</th><td>Type, borrow, algebraic effect, and DBM static checker</td><td>Ownership, RAII, scoped arenas, and bounds checks</td></tr><tr><th scope="row">hd-lang</th><td>The compiler</td><td>Bounds checks, reference counts and a cycle collector</td></tr><tr><th scope="row">Ichor</th><td>Static type, move, capability, and Octagon DBM verifier</td><td>Conservative escape-aware RAII drops and bounds checks</td></tr><tr><th scope="row">Java</th><td>The compiler</td><td>Bounds checks and a garbage collector</td></tr><tr><th scope="row">Kotlin</th><td>The compiler</td><td>Bounds checks and a garbage collector</td></tr><tr><th scope="row">Lade</th><td>Static type checker in ladec</td><td>Bounds-checked arrays and Bytes, reference counting (kklib)</td></tr><tr><th scope="row">MoonBit</th><td>The compiler</td><td>Bounds checks and reference counting</td></tr><tr><th scope="row">Nim</th><td>The compiler</td><td>Bounds checks, and references counted by the ORC memory manager</td></tr><tr><th scope="row">Odin</th><td>The compiler</td><td>Bounds checks in every build, and unit tests that fail on a leak or a bad free</td></tr><tr><th scope="row">Pion</th><td>The compiler</td><td>Bounds checks and biased reference counting</td></tr><tr><th scope="row">Python</th><td>mypy --strict, before anything runs</td><td>Bounds checks and a garbage collector</td></tr><tr><th scope="row">Ruby</th><td>Steep with its strict rules, against RBS signatures in sig/</td><td>Past the end is nil, and nil raises when used. A garbage collector</td></tr><tr><th scope="row">Rust</th><td>The compiler</td><td>Ownership checked by the compiler, bounds checks when it runs</td></tr><tr><th scope="row">Scala</th><td>The compiler</td><td>Bounds checks and a garbage collector</td></tr><tr><th scope="row">Sidra</th><td>Hindley-Milner type and effect inference, exhaustive matching, SMT contracts</td><td>Bounds checks and Perceus reference counting with cycle collection</td></tr><tr><th scope="row">Swift</th><td>The compiler</td><td>Reference counting, bounds checks when it runs</td></tr><tr><th scope="row">TypeScript</th><td>tsc in strict mode</td><td>A read past the end is undefined, never other memory. Garbage collector</td></tr><tr><th scope="row">V</th><td>The compiler</td><td>Bounds checks and a garbage collector</td></tr><tr><th scope="row">Zig</th><td>The compiler</td><td>Bounds checks and a leak check in debug builds and tests, none in the release build</td></tr></tbody></table></div>
+<h2 id="limits">Limits</h2><ul class="found">
+<li>These are small programs. They say little about a large codebase, a server under load or a library you depend on.</li>
+<li>One machine, one processor type. Another one can change the order, especially where intervals are close.</li>
+<li>Source size, speed and memory all depend on who wrote the program. The entries follow common style and are open to improvement.</li>
+<li>When a language's usual library is written in C, its library jobs measure that library. That is what its users get.</li>
+<li>The weights are a choice. Six equal metrics suit nobody exactly, so read the columns you care about.</li>
+</ul>
+<h2 id="setup">Versions</h2><div class="card scroll"><table><thead><tr><td></td><th class="left" scope="col">Version</th><th class="left" scope="col">Packages</th><th class="left" scope="col">Measured</th></tr></thead><tbody><tr><th scope="row">Grace</th><td class="left">grace 0.5.2 (self-hosted, x86-64, arm64, wasm32, dbm-verifier, algebraic-effects)</td><td class="left">none</td><td class="left"><a href="https://github.com/CommaBot/leaderboards/actions/runs/53221367770" target="_blank" rel="noopener">2027-01-02</a></td></tr><tr><th scope="row">Ichor</th><td class="left">ichor 0.13.0 (100% pure-ichor self-hosted, 0% LLVM, 0% Clang, 0% Go, 0% C, octagon-dbm, arm64, x86-64, windows-x64, wasm</td><td class="left">none</td><td class="left"><a href="https://github.com/CommaBot/leaderboards/actions/runs/53221367770" target="_blank" rel="noopener">2027-01-02</a></td></tr></tbody></table></div>
+<h2 id="again">Run it yourself</h2>
+<pre>git clone https://github.com/CompilerBench/leaderboards
+cd leaderboards
+python3 arena.py verify
+python3 arena.py fight --docker --out mine.json</pre>
+<p class="note"><code>verify</code> works out every published answer again. <code>fight</code> needs Docker and runs the programs of all entries.</p>
+</main>
+<footer><p>Code and data: <a href="https://github.com/CompilerBench/leaderboards" target="_blank" rel="noopener">github.com/CompilerBench/leaderboards</a>. The same numbers as a fighting game: <a href="../index.html">the arena</a>.</p></footer>
+<div id="tip" aria-hidden="true"></div>
+<script>
+(() => {
+  const root = document.documentElement
+  document.querySelector('#theme').onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+    root.dataset.theme = dark ? 'light' : 'dark'
+  }
+  const tip = document.querySelector('#tip')
+  const show = (el, x, y) => {
+    tip.textContent = el.dataset.tip
+    tip.classList.add('on')
+    tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8)) + 'px'
+    tip.style.top = (y + 18 + tip.offsetHeight > innerHeight ? y - tip.offsetHeight - 12 : y + 18) + 'px'
+  }
+  addEventListener('pointermove', (e) => {
+    const el = e.target.closest?.('[data-tip]')
+    if (el) show(el, e.clientX, e.clientY)
+    else tip.classList.remove('on')
+  }, { passive: true })
+  addEventListener('scroll', () => tip.classList.remove('on'), { passive: true })
+  for (const table of document.querySelectorAll('.sortable')) {
+    const heads = [...table.tHead.rows[0].cells]
+    heads.forEach((th, i) => {
+      const button = th.querySelector('button')
+      if (button) button.onclick = () => {
+        heads.forEach((h) => h.removeAttribute('aria-sort'))
+        th.setAttribute('aria-sort', th.dataset.down ? 'descending' : 'ascending')
+        const value = (row) => Number(row.cells[i].dataset.v ?? Infinity) * (th.dataset.down ? -1 : 1)
+        table.tBodies[0].append(...[...table.tBodies[0].rows].sort((a, b) => value(a) - value(b)))
+      }
+    })
+  }
+})()
+</script>
+</body>
+</html>
